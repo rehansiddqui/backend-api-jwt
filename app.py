@@ -1,12 +1,14 @@
 import string
+from flask_cors import CORS
 from flask_jwt_extended import JWTManager, create_access_token
-from flask_jwt_extended import jwt_required, get_jwt_identity
+from flask_jwt_extended import jwt_required, get_jwt_identity, get_jwt
 from flask import Flask, request
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
 
 # Initialize Flask app and configurations
 app = Flask(__name__)
+CORS(app)
 
 
 # Database configuration
@@ -62,7 +64,7 @@ class Note(db.Model):
 @app.route("/api/notes", methods=["POST"])
 @jwt_required()
 def create_note():
-    user_id = get_jwt_identity()
+    user_id = int(get_jwt_identity())
     data = request.get_json()
 
     if not data or not data.get("content"):
@@ -78,9 +80,14 @@ def create_note():
 @app.route("/api/notes", methods=["GET"])
 @jwt_required()
 def get_notes():
-    user_id = get_jwt_identity()
+    user_id = int(get_jwt_identity())
+    claims = get_jwt()
+    role = claims.get("role")
 
-    notes = Note.query.filter_by(user_id=user_id).all()
+    if role == "admin":
+        notes = Note.query.all()
+    else:
+        notes = Note.query.filter_by(user_id=user_id).all()
 
     return {
         "notes": [{"id": n.id, "content": n.content} for n in notes]
@@ -89,12 +96,17 @@ def get_notes():
 @app.route("/api/notes/<int:id>", methods=["DELETE"])
 @jwt_required()
 def delete_note(id):
-    user_id = get_jwt_identity()
+    user_id = int(get_jwt_identity())
 
     note = Note.query.filter_by(id=id, user_id=user_id).first()
+    claims = get_jwt()
+    role = claims.get("role")
 
-    if not note:
-        return {"error": "Note not found"}, 404
+    if role != "admin" and note.user_id != user_id:
+        return {"error": "Unauthorized"}, 403
+
+        if not note:
+            return {"error": "Note not found"}, 404
 
     db.session.delete(note)
     db.session.commit()
@@ -105,13 +117,18 @@ def delete_note(id):
 @app.route("/api/notes/<int:id>", methods=["PUT"])
 @jwt_required()
 def update_note(id):
-    user_id = get_jwt_identity()
+    user_id = int(get_jwt_identity())
     data = request.get_json()
 
     note = Note.query.filter_by(id=id, user_id=user_id).first()
+    claims = get_jwt()
+    role = claims.get("role")
 
-    if not note:
-        return {"error": "Note not found"}, 404
+    if role != "admin" and note.user_id != user_id:
+        return {"error": "Unauthorized"}, 403
+
+        if not note:
+            return {"error": "Note not found"}, 404
 
     note.content = data.get("content", note.content)
 

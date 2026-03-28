@@ -1,0 +1,173 @@
+<!doctype html>
+
+<html>
+  <head>
+    <title>Notes App</title>
+  </head>
+  <body>
+    <h1>Notes App</h1>
+
+    <h2>Register</h2>
+    <input id="r_name" placeholder="Name" />
+    <input id="r_email" placeholder="Email" />
+    <input id="r_pass" type="password" placeholder="Password" />
+    <button onclick="register()">Register</button>
+
+    <h2>Login</h2>
+    <input id="email" placeholder="Email" />
+    <input id="password" type="password" placeholder="Password" />
+    <button onclick="login()">Login</button>
+
+    <p id="status"></p>
+
+    <hr />
+
+    <h2>Create Note</h2>
+    <input id="note" placeholder="Note content" />
+    <button onclick="createNote()">Add Note</button>
+
+    <h2>Your Notes</h2>
+    <ul id="notes"></ul>
+
+    <script>
+      let token = "";
+
+      function setStatus(msg) {
+        document.getElementById("status").innerText = msg;
+      }
+
+      // REGISTER
+      async function register() {
+        const res = await fetch("http://127.0.0.1:5000/api/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: document.getElementById("r_name").value,
+            email: document.getElementById("r_email").value,
+            password: document.getElementById("r_pass").value,
+          }),
+        });
+
+        const data = await res.json();
+        setStatus(data.message || data.error);
+      }
+
+      // LOGIN
+      async function login() {
+        const res = await fetch("http://127.0.0.1:5000/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: document.getElementById("email").value,
+            password: document.getElementById("password").value,
+          }),
+        });
+
+        const data = await res.json();
+
+        if (data.token) {
+          token = data.token;
+          setStatus("Login successful");
+          loadNotes();
+        } else {
+          setStatus(data.error || "Login failed");
+        }
+      }
+
+      // CREATE NOTE
+      async function createNote() {
+        const content = document.getElementById("note").value;
+
+        if (!content) {
+          setStatus("Enter note content");
+          return;
+        }
+
+        const res = await fetch("http://127.0.0.1:5000/api/notes", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + token,
+          },
+          body: JSON.stringify({ content }),
+        });
+
+        const data = await res.json();
+        setStatus(data.message || data.error);
+        document.getElementById("note").value = "";
+        loadNotes();
+      }
+
+      // LOAD NOTES (fixed)
+      async function loadNotes() {
+        const res = await fetch("http://127.0.0.1:5000/api/notes", {
+          headers: {
+            Authorization: "Bearer " + token,
+          },
+        });
+
+        const data = await res.json();
+        console.log("Notes response:", data);
+
+        // Handle both formats:
+        const notes = Array.isArray(data) ? data : data.notes;
+
+        const list = document.getElementById("notes");
+        list.innerHTML = "";
+
+        if (!notes || notes.length === 0) {
+          list.innerHTML = "<li>No notes found</li>";
+          return;
+        }
+
+        notes.forEach((n) => {
+          const li = document.createElement("li");
+
+          li.innerHTML = `
+            ${n.content}
+            <button onclick="updateNote(${n.id})">Edit</button>
+            <button onclick="deleteNote(${n.id})">Delete</button>
+        `;
+
+          list.appendChild(li);
+        });
+      }
+
+      // DELETE
+      async function deleteNote(id) {
+        await fetch(`http://127.0.0.1:5000/api/notes/${id}`, {
+          method: "DELETE",
+          headers: {
+            Authorization: "Bearer " + token,
+          },
+        });
+
+        loadNotes();
+      }
+
+      // UPDATE
+      async function updateNote(id) {
+        const newContent = prompt("Enter new content:");
+
+        if (!newContent || newContent.trim() === "") {
+          alert("Content cannot be empty");
+          return;
+        }
+
+        const res = await fetch(`http://127.0.0.1:5000/api/notes/${id}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + token,
+          },
+          body: JSON.stringify({ content: newContent }),
+        });
+
+        const data = await res.json();
+        console.log("Update response:", data);
+
+        loadNotes();
+      }
+    </script>
+  </body>
+</html>
