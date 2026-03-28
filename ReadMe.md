@@ -2,8 +2,10 @@
 
 ## 📌 Overview
 
-This project is a complete full-stack application built using Flask (backend) and vanilla JavaScript (frontend).
-It demonstrates secure user authentication using JWT, role-based access control, and full CRUD operations on notes.
+This project is a full-stack Notes API built using Flask (backend) and vanilla JavaScript (frontend).
+It demonstrates secure authentication using JWT, role-based access control, structured logging, and full CRUD operations.
+
+The system is designed with scalability and production-readiness in mind.
 
 ---
 
@@ -11,57 +13,71 @@ It demonstrates secure user authentication using JWT, role-based access control,
 
 ### 🔐 Authentication
 
-* User Registration
-* User Login with JWT token
-* Password hashing using Werkzeug
+- User Registration
+- User Login with JWT token
+- Password hashing using Werkzeug
+- Secure token-based session handling
 
 ---
 
 ### 🛡️ Authorization (Role-Based Access)
 
-* Role stored inside JWT (user/admin)
-* Admin can access all notes
-* Users can only access their own notes
-* Secure ownership validation on update/delete
+- Role stored inside JWT (user/admin)
+- Admin can access all notes
+- Users can only access their own notes
+- Ownership validation on update/delete
 
 ---
 
 ### 📝 Notes CRUD
 
-* Create note
-* View notes
-* Update note
-* Delete note
+- Create note
+- View notes
+- Update note
+- Delete note
+
+---
+
+### 📊 Logging System (NEW)
+
+- Implemented structured logging using Python logging module
+- Logs stored in `logs/app.log`
+- Tracks:
+  - Login attempts
+  - Errors (invalid credentials, unauthorized access)
+  - Note operations (create/update/delete)
+- Rotating log files to prevent overflow
 
 ---
 
 ### 🌐 Frontend
 
-* Built using HTML + JavaScript
-* Allows:
-
-  * Register users
-  * Login users
-  * Store JWT token
-  * Perform CRUD operations
-* Displays API responses and updates UI dynamically
+- Built using HTML + JavaScript
+- Supports:
+  - User registration & login
+  - JWT token storage
+  - CRUD operations
+- Dynamically updates UI based on API responses
 
 ---
 
-### 📦 API Documentation
+### 📦 API Testing (Postman)
 
-* Postman collection included
-* All endpoints tested and verified
+- Postman collection included
+- Environment variables used for token automation
+- JWT token automatically stored after login
+- Token auto-injected in Authorization headers
 
 ---
 
 ## 🛠️ Tech Stack
 
-* Python (Flask)
-* Flask-JWT-Extended
-* Flask-SQLAlchemy
-* SQLite (for simplicity)
-* HTML + JavaScript (Frontend)
+- Python (Flask)
+- Flask-JWT-Extended
+- Flask-SQLAlchemy
+- SQLite (default database)
+- HTML + JavaScript (Frontend)
+- Postman (API testing)
 
 ---
 
@@ -73,189 +89,9 @@ It demonstrates secure user authentication using JWT, role-based access control,
 
 POST /api/register
 
-Request:
+```json
 {
-"name": "Rehan",
-"email": "[rehan@test.com](mailto:rehan@test.com)",
-"password": "abc123$%"
+  "name": "Rehan",
+  "email": "rehan@test.com",
+  "password": "abc123$%"
 }
-
-Response:
-{
-"message": "User registered"
-}
-
----
-
-#### Login
-
-POST /api/login
-
-Request:
-{
-"email": "[rehan@test.com](mailto:rehan@test.com)",
-"password": "abc123$%"
-}
-
-Response:
-{
-"message": "Login successful",
-"token": "your_jwt_token"
-}
-
----
-
-### 📝 Notes
-
-#### Get Notes
-
-GET /api/notes
-
-Headers:
-Authorization: Bearer <token>
-
-Response:
-{
-"notes": [
-{
-"id": 1,
-"content": "My first note"
-}
-]
-}
-
----
-
-#### Create Note
-
-POST /api/notes
-
-Request:
-{
-"content": "New note"
-}
-
-Response:
-{
-"message": "Note created"
-}
-
----
-
-#### Update Note
-
-PUT /api/notes/<id>
-
-Request:
-{
-"content": "Updated note"
-}
-
-Response:
-{
-"message": "Updated"
-}
-
----
-
-#### Delete Note
-
-DELETE /api/notes/<id>
-
-Response:
-{
-"message": "Deleted"
-}
-
----
-
-### ❌ Error Example
-
-{
-"error": "Unauthorized"
-}
-
----
-
-## 🔑 Authentication Flow
-
-1. User logs in → receives JWT token
-2. Token is stored in frontend
-3. Token is sent in headers:
-   Authorization: Bearer <token>
-4. Backend validates token and extracts user + role
-
----
-
-## 🧠 Role-Based Access Logic
-
-* Role is embedded in JWT using additional claims
-* Backend checks role before allowing access
-
-Example:
-
-* Admin → access all notes
-* User → access only own notes
-
----
-
-## ⚡ Setup Instructions
-
-### 1. Clone Repository
-
-git clone <your_repo_link>
-cd project
-
----
-
-### 2. Install Dependencies
-
-pip install -r requirements.txt
-
----
-
-### 3. Run Server
-
-python app.py
-
-Server runs on:
-http://127.0.0.1:5000
-
----
-
-### 4. Run Frontend
-
-Open:
-frontend/index.html
-in your browser
-
----
-
-## 📁 Project Structure
-
-project/
-│
-├── app.py
-├── requirements.txt
-├── README.md
-├── postman_collection.json
-└── frontend/
-└── index.html
-
----
-
-## 🧠 Scalability Notes
-
-This project is designed to scale with:
-
-* PostgreSQL / MySQL instead of SQLite
-* Microservices architecture
-* Redis caching
-* Load balancing
-* Docker deployment
-
----
-
-## 👨‍💻 Author
-
-Rehan Siddiqui

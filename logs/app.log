@@ -1,0 +1,27 @@
+2026-03-28 18:00:55,721 - INFO - Registration attempt for email: test@test.com
+2026-03-28 18:00:55,725 - WARNING - Registration failed - weak password
+2026-03-28 18:01:22,881 - INFO - Registration attempt for email: test@test.com
+2026-03-28 18:01:23,024 - INFO - User registered successfully: test@test.com
+2026-03-28 18:01:54,579 - INFO - Login attempt for email: test@test.com
+2026-03-28 18:01:54,740 - INFO - User 1 logged in successfully
+2026-03-28 18:01:54,751 - INFO - User 1 fetching notes (role=user)
+2026-03-28 18:02:04,327 - INFO - User 1 attempting to create note
+2026-03-28 18:02:04,339 - INFO - Note created by user 1
+2026-03-28 18:02:04,356 - INFO - User 1 fetching notes (role=user)
+2026-03-28 18:02:14,999 - INFO - Note 1 updated by user 1
+2026-03-28 18:02:15,018 - INFO - User 1 fetching notes (role=user)
+2026-03-28 18:02:22,566 - INFO - Note 1 deleted by user 1
+2026-03-28 18:02:22,578 - INFO - User 1 fetching notes (role=user)
+2026-03-28 18:02:31,330 - INFO - Login attempt for email: test@test.com
+2026-03-28 18:02:31,473 - INFO - User 1 logged in successfully
+2026-03-28 18:02:31,482 - INFO - User 1 fetching notes (role=user)
+2026-03-28 18:02:36,676 - INFO - User 1 attempting to create note
+2026-03-28 18:02:36,680 - INFO - Note created by user 1
+2026-03-28 18:02:36,685 - INFO - User 1 fetching notes (role=user)
+2026-03-28 18:02:47,880 - INFO - User 1 attempting to create note
+2026-03-28 18:02:47,883 - INFO - Note created by user 1
+2026-03-28 18:02:47,888 - INFO - User 1 fetching notes (role=user)
+2026-03-28 18:02:48,996 - INFO - Note 1 deleted by user 1
+2026-03-28 18:02:49,002 - INFO - User 1 fetching notes (role=user)
+2026-03-28 18:02:49,633 - INFO - Note 2 deleted by user 1
+2026-03-28 18:02:49,642 - INFO - User 1 fetching notes (role=user)
